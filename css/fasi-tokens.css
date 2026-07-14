@@ -1,0 +1,26 @@
+/* =========================================================
+   FASI COM — Design Tokens (simple / type Facebook)
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --fasi-primary: #ff6b00;
+  --fasi-primary-hover: #e55f00;
+  --fasi-primary-soft: #fff0e5;
+  --fasi-bg: #f0f2f5;
+  --fasi-surface: #ffffff;
+  --fasi-text: #050505;
+  --fasi-text-secondary: #65676b;
+  --fasi-border: #e4e6eb;
+  --fasi-hover: #f2f3f5;
+  --fasi-success: #31a24c;
+  --fasi-danger: #e41e3f;
+  --fasi-warning: #f7b928;
+  --fasi-radius: 8px;
+  --fasi-radius-lg: 12px;
+  --fasi-nav-h: 56px;
+  --fasi-font: "Inter", Helvetica, Arial, sans-serif;
+  --fasi-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --fasi-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
