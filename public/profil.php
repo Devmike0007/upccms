@@ -2,58 +2,54 @@
 session_start();
 require_once('../config/db.php');
 
-if(isset($_SESSION['id_utilisateur'])){
-    $id_utilisateur = $_SESSION['id_utilisateur'];
+$id_utilisateur = $_SESSION['id_utilisateur'] ?? null;
+$nom_utilisateur = '';
+$prenom_utilisateur = '';
+$email_utilisateur = '';
+$username = '';
+$photo_profil = '';
+$avatar_src = '../img/photo_profils/user.png';
 
+if (!empty($id_utilisateur)) {
     $requete = $bdd->prepare("SELECT * FROM upccms.utilisateurs WHERE id_utilisateur = :id_utilisateur");
     $requete->bindValue(':id_utilisateur', $id_utilisateur, PDO::PARAM_INT);
     $requete->execute();
     $ligne = $requete->fetch(PDO::FETCH_ASSOC);
 
-    if($ligne){
+    if ($ligne) {
         $nom_utilisateur = $ligne['nom_utilisateur'] ?? '';
         $prenom_utilisateur = $ligne['prenom_utilisateur'] ?? '';
         $email_utilisateur = $ligne['email_utilisateur'] ?? '';
         $username = $ligne['username'] ?? '';
         $photo_profil = $ligne['photo_utilisateur'] ?? '';
-    } else {
-        $nom_utilisateur = '';
-        $prenom_utilisateur = '';
-        $email_utilisateur = '';
-        $username = '';
-        $photo_profil = '';
+
+        if (!empty($photo_profil) && file_exists(__DIR__ . '/../img/photo_profils/' . $photo_profil)) {
+            $avatar_src = '../img/photo_profils/' . htmlspecialchars($photo_profil, ENT_QUOTES, 'UTF-8');
+        }
     }
 
-    if(isset($_POST['valider_supp_compte'])){
+    if (isset($_POST['valider_supp_compte'])) {
+        $requete = $bdd->prepare("DELETE FROM upccms.utilisateurs WHERE id_utilisateur =:id_utilisateur");
+        $requete->bindValue(':id_utilisateur', $id_utilisateur);
+        $result = $requete->execute();
 
- 
-    $requete = $bdd->prepare("DELETE FROM upccms.utilisateurs WHERE id_utilisateur =:id_utilisateur");
-    $requete->bindValue(':id_utilisateur', $id_utilisateur);
-    $result= $requete->execute();
-
-    if($result){
-        if($_SESSION){
-            session_unset();
-            session_destroy();
-        } 
-        echo "<script type =\"text/javascript\">
-            alert('Votre compte a bien été supprimé !');
-            document.location.href='../index.php';
-            </script>"; 
-        
-    }else{
-        echo "<script type =\"text/javascript\">
-            alert('Une erreur est survenue lors de la suppression de votre compte !');
-            document.location.href='profil.php';
-            </script>";
-    } }
-    
-}else{
-    echo "<script type =\"text/javascript\">
-    alert('Vous devez être connecté pour accéder à cette page !');
-    document.location.href='login.php';
-    </script>";
-}   
+        if ($result) {
+            if ($_SESSION) {
+                session_unset();
+                session_destroy();
+            }
+            echo "<script type =\"text/javascript\">
+                alert('Votre compte a bien été supprimé !');
+                document.location.href='../index.php';
+                </script>";
+        } else {
+            echo "<script type =\"text/javascript\">
+                alert('Une erreur est survenue lors de la suppression de votre compte !');
+                document.location.href='profil.php';
+                </script>";
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -79,41 +75,53 @@ if(isset($_SESSION['id_utilisateur'])){
                             <div class="col-lg-5">
                                 <div class="card shadow-lg border-0 rounded-lg mt-5">
                                     <div class="card-header"><h3 class="text-center font-weight-light my-4">Profil</h3></div>
-                                                                <div class="card-header">
-                                        <?php if (!empty($photo_profil) && file_exists(__DIR__ . '/../img/photo_profils/' . $photo_profil)): ?>
-                                                <div class="text-center">
-                                                    <img
-                                                        src="../img/photo_profils/<?= htmlspecialchars($photo_profil) ?>"
-                                                        alt="Photo de profil"
-                                                        width="150"
-                                                    >
-                                                </div>
-                                            <?php else: ?>
-                                                <p class="text-center">Aucune photo de profil</p>
-                                            <?php endif; ?>
-                                    </div> 
-                                    <div class="card-body">
-                                        <?php if(isset($nom_utilisateur)) echo "<p>Nom : $nom_utilisateur</p>"; ?>
-                                        <?php if(isset($prenom_utilisateur)) echo "<p>Prénom : $prenom_utilisateur</p>"; ?>
-                                        <?php if(isset($email_utilisateur)) echo "<p>Email : $email_utilisateur</p>"; ?>
-                                        <?php if(isset($username)) echo "<p>Username : $username</p>"; ?>
-                                        <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
-                                            <?php if(isset($id_utilisateur)){
-                                                echo "<a class='small' href='profil.php?supprimer_compte=$id_utilisateur'>Supprimer mon compte</a>"; 
-                                                echo "<a class='small' href='modifier_profil.php?modifier_profil=$id_utilisateur'>Modifier compte</a>";
-                                            }?>
-                                         </div>         
-                                                     
-                                    </div>
-                                    <div class="card-footer text-center py-3">
-                                        <?php if(isset($_GET['supprimer_compte']) AND isset($_SESSION['id_utilisateur']) AND $_GET['supprimer_compte']==$_SESSION['id_utilisateur']){
-                                                echo "Voulez=vous vraiment supprimer votre compte ?";
-                                                echo '<form action="" method="post">
-                                                    <div class="d-grid"> <input type = "submit" name="valider_supp_compte" class="btn btn-primary btn-block" value="Oui supprimer mon compte"></div>
-                                                </form>';
-                                        }
-                                        ?>
 
+                                    <?php if (empty($id_utilisateur)) : ?>
+                                        <div class="card-header text-center">
+                                            <img
+                                                src="<?= htmlspecialchars($avatar_src, ENT_QUOTES, 'UTF-8') ?>"
+                                                alt="Photo de profil par défaut"
+                                                class="img-fluid rounded-circle"
+                                                width="150"
+                                                height="150"
+                                            >
+                                        </div>
+                                        <div class="card-body text-center">
+                                            <p class="mb-3">Aucune photo de profil. Vous devez être connecté pour accéder à votre profil.</p>
+                                            <a href="login.php" class="btn btn-primary">Se connecter</a>
+                                        </div>
+                                    <?php else : ?>
+                                        <div class="card-header text-center">
+                                            <img
+                                                src="<?= htmlspecialchars($avatar_src, ENT_QUOTES, 'UTF-8') ?>"
+                                                alt="Photo de profil"
+                                                class="img-fluid rounded-circle"
+                                                width="150"
+                                                height="150"
+                                            >
+                                        </div>
+                                        <div class="card-body">
+                                            <?php if(isset($nom_utilisateur)) echo "<p>Nom : $nom_utilisateur</p>"; ?>
+                                            <?php if(isset($prenom_utilisateur)) echo "<p>Prénom : $prenom_utilisateur</p>"; ?>
+                                            <?php if(isset($email_utilisateur)) echo "<p>Email : $email_utilisateur</p>"; ?>
+                                            <?php if(isset($username)) echo "<p>Username : $username</p>"; ?>
+                                            <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+                                                <?php if(isset($id_utilisateur)){
+                                                    echo "<a class='small' href='profil.php?supprimer_compte=$id_utilisateur'>Supprimer mon compte</a>"; 
+                                                    echo "<a class='small' href='modifier_profil.php?modifier_profil=$id_utilisateur'>Modifier compte</a>";
+                                                }?>
+                                             </div>
+                                        </div>
+                                        <div class="card-footer text-center py-3">
+                                            <?php if(isset($_GET['supprimer_compte']) AND isset($_SESSION['id_utilisateur']) AND $_GET['supprimer_compte']==$_SESSION['id_utilisateur']){
+                                                    echo "Voulez=vous vraiment supprimer votre compte ?";
+                                                    echo '<form action="" method="post">
+                                                        <div class="d-grid"> <input type = "submit" name="valider_supp_compte" class="btn btn-primary btn-block" value="Oui supprimer mon compte"></div>
+                                                    </form>';
+                                            }
+                                            ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>

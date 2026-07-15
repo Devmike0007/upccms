@@ -6,8 +6,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 $baseUrl = '/upc';
 $currentPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 
-// Minimal photo display: rely on $_SESSION['photo_utilisateur'] if set.
-$photo_utilisateur = $baseUrl . '/img/profile.png';
+$photo_utilisateur = $baseUrl . '/img/photo_profils/user.png';
 if (!empty($_SESSION['photo_utilisateur'])) {
     $photo_utilisateur = $baseUrl . '/img/photo_profils/' . htmlspecialchars($_SESSION['photo_utilisateur'], ENT_QUOTES, 'UTF-8');
 }
@@ -40,14 +39,24 @@ if (!empty($_SESSION['photo_utilisateur'])) {
                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
 
                     <?php if (isset($_SESSION['id_utilisateur']) && ($_SESSION['role_utilisateur'] ?? '') === 'admin') : ?>
-    <li><a class="dropdown-item" href="/upc/admin/index.php">Espace Admin</a></li>
-<?php endif; ?>
-                    
-                    <li><a class="dropdown-item" href="/upc/public/profil.php">Profil</a></li>
-                    <li>
-                        <hr class="dropdown-divider" />
-                    </li>
-                    <li><a class="dropdown-item" href="/upc/public/logout.php">Logout</a></li>
+                        <li><a class="dropdown-item" href="/upc/admin/index.php">Espace Admin</a></li>
+                    <?php endif; ?>
+
+                    <?php if (isset($_SESSION['id_utilisateur'])) : ?>
+                        <li><a class="dropdown-item" href="/upc/public/profil.php">Profil</a></li>
+                    <?php endif; ?>
+
+                    <?php if (isset($_SESSION['id_utilisateur'])) : ?>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+                        <li><a class="dropdown-item" href="/upc/public/logout.php">Logout</a></li>
+                    <?php else : ?>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+                        <li><a class="dropdown-item" href="/upc/public/login.php">Se connecter</a></li>
+                    <?php endif; ?>
 
                 </ul>
             </li>
